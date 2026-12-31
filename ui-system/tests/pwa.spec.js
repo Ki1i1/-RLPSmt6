@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises'
+import { login } from './login'
 import { fileURLToPath } from 'node:url'
 import { test, expect } from '@playwright/test'
 import tailwindConfig from '../tailwind.config.js'
@@ -38,9 +39,11 @@ test('manifest, ikon, dan instalasi PWA valid', async ({ page, context }) => {
 })
 
 test('dashboard dapat dimuat ulang dan dibuka kembali saat offline', async ({ page, context }, testInfo) => {
+  await context.route('**/sensor/web/analytics', (route) => route.abort())
+  await context.route('**/light-control/web', (route) => route.abort())
   const pageErrors = []
   page.on('pageerror', (error) => pageErrors.push(error.message))
-  await page.goto('/')
+  await login(page, context)
   await expect(page.getByRole('status').filter({ hasText: 'Online' })).toBeVisible()
   await page.evaluate(() => navigator.serviceWorker.ready)
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null)
