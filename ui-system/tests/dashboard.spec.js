@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { login } from './login'
 
 test('dashboard mengambil data BFF, memuat ulang status lampu, dan menyimpan data terakhir', async ({ page, context }) => {
   const sensors = Array.from({ length: 5 }, (_, index) => ({
@@ -18,7 +19,7 @@ test('dashboard mengambil data BFF, memuat ulang status lampu, dan menyimpan dat
   await context.route('**/sensor/web/analytics', (route) => respond(route, sensors))
   await context.route('**/light-control/web', (route) => respond(route, light))
 
-  await page.goto('/')
+  await login(page, context)
   await expect(page.getByText('BFF terhubung')).toBeVisible()
   await expect(page.locator('#sensor-grid article')).toHaveCount(5)
   await expect(page.getByRole('article', { name: 'Sensor 5' })).toContainText('Kritis')

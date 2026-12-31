@@ -1,6 +1,18 @@
-﻿# Modular System - Modul 6
+# Modular System - Modul 7
 
 SensorNodes menghubungkan dashboard React di `ui-system` dan aplikasi Flutter di `iot_mobile_app` ke Backend for Frontend (BFF) NestJS.
+
+## Autentikasi Modul 7
+
+Jalankan ketiga aplikasi sesuai petunjuk di bawah, lalu masuk sebagai `admin` dengan password praktikum `password123`. React dan Flutter menampilkan formulir login. Untuk mengikuti contoh login otomatis pada Flutter debug lokal, gunakan `flutter run -d edge --dart-define=DEMO_AUTO_LOGIN=true`.
+
+`POST /auth/login` mengembalikan HTTP 201 dan `access_token`. Semua endpoint sensor dan lampu memerlukan header `Authorization: Bearer <token>`. Rute `/sensor/web/dashboard` dan `/sensor/web/analytics` memberikan data yang sama. Passport memeriksa tanda tangan dan masa berlaku JWT. Klien menghapus sesi ketika server merespons 401. React menyimpan token di localStorage dan Flutter memakai flutter_secure_storage.
+
+**Payload praktikum.** `sub` mengidentifikasi pengguna sebagai `user-001`, `username` bernilai `admin`, dan `role` bernilai `ADMIN`. Selisih `exp` dan `iat` adalah 3.600 detik. Payload dapat dibaca oleh pemegang token. Guard memeriksa autentikasi untuk seluruh dashboard. Praktikum ini memiliki satu peran.
+
+**Secret key.** NestJS membaca `JWT_SECRET` dari environment atau berkas `.env` di folder utama yang diabaikan Git. Simpan kunci di server karena siapa pun yang memilikinya dapat menerbitkan token yang dipercaya API. Kunci yang sama memungkinkan token tetap berlaku setelah restart. Untuk membuat nilai acak, jalankan `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Pada produksi, atur `JWT_SECRET` dan `ADMIN_PASSWORD` privat serta gunakan HTTPS. Pada pengembangan tanpa konfigurasi, server membuat kunci sementara saat mulai.
+
+**Pengumpulan praktikum.** Impor [koleksi Postman](postman/modul-7.postman_collection.json) dan jalankan ketiga request secara berurutan. Token dari login diteruskan ke request berikutnya. [Laporan pengujian Postman CLI](output/modul-7/postman.html) · [Akses tanpa token](output/modul-7/postman-401.png) · [Login berhasil](output/modul-7/postman-201.png) · [Data sensor terotorisasi](output/modul-7/postman-200.png).
 
 ## Menjalankan ketiga aplikasi
 
@@ -79,7 +91,7 @@ Entity menggunakan TypeScript murni. Service sensor berfungsi sebagai applicatio
 
 ## Endpoint dan contoh respons
 
-Semua endpoint menggunakan metode GET dan dapat dibuka di browser, Postman, atau Insomnia.
+Keempat endpoint data berikut menggunakan GET. Pilih Bearer Token di Postman atau Insomnia, lalu gunakan token dari `POST /auth/login`.
 
 | Endpoint                   | Kebutuhan                            |
 | -------------------------- | ------------------------------------ |

@@ -6,17 +6,13 @@ import 'shared/theme.dart';
 import 'widgets/control_card.dart';
 import 'widgets/status_card.dart';
 
-void main() {
-  runApp(
-    ChangeNotifierProvider(
-      create: (_) => SensorProvider.connected(),
-      child: const MyApp(),
-    ),
-  );
-}
+import 'widgets/auth_gate.dart';
+
+void main() => runApp(const MyApp(requireLogin: true));
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.requireLogin = false});
+  final bool requireLogin;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +20,9 @@ class MyApp extends StatelessWidget {
       title: 'SensorNodes Controller',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const DashboardScreen(),
+      home: requireLogin
+          ? const AuthGate(dashboard: DashboardScreen())
+          : const DashboardScreen(),
     );
   }
 }

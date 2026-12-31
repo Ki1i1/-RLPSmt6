@@ -1,8 +1,16 @@
 import axios from 'axios'
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
+import { baseURL, cacheKey, currentToken, logout } from '../store/session'
 const api = axios.create({ baseURL, timeout: 8000 })
-const cacheKey = `sensornodes:dashboard:v1:${baseURL}`
+api.interceptors.request.use((config) => {
+  const token = currentToken()
+  if (token) config.headers.Authorization = 'Bearer ' + token
+  return config
+})
+api.interceptors.response.use(undefined, (error) => {
+  if (error.response?.status === 401 && error.config.headers.Authorization === 'Bearer ' + currentToken()) logout()
+  return Promise.reject(error)
+})
 
 function isDashboardSnapshot(snapshot) {
   return Array.isArray(snapshot?.sensors) && snapshot.sensors.every((sensor) => (

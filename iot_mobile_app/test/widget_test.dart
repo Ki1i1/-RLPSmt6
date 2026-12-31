@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:iot_mobile_app/main.dart';
 import 'package:iot_mobile_app/providers/sensor_provider.dart';
 import 'package:iot_mobile_app/services/api_service.dart';
+import 'package:iot_mobile_app/services/auth_service.dart';
 import 'package:iot_mobile_app/widgets/status_card.dart';
 import 'package:provider/provider.dart';
 
@@ -21,11 +22,13 @@ void main() {
     var isLightOn = true;
     var temperature = 28.5;
     final api = ApiService(
+      auth: AuthService()..value = 'widget-session',
       baseUrl: 'http://modul6.test/',
       client: MockClient((request) async {
         final path = request.url.path;
         requests.add(path);
         expect(request.method, 'GET');
+        expect(request.headers['Authorization'], 'Bearer widget-session');
         expect(request.url.host, 'modul6.test');
         await initialResponse.future;
 
